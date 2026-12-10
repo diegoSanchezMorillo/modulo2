@@ -1,0 +1,21 @@
+# docker-compose.yml
+# Base de datos MySQL de desarrollo para la API Conexión Rural.
+# Se arranca con "docker compose up -d" y se para con "docker compose down".
+# La contraseña y el nombre de la base de datos se leen del .env, que no se sube a Git.
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: conexion-rural-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    ports:
+      - "3306:3306"
+    volumes:
+      - datos-mysql:/var/lib/mysql
+
+# Volumen con nombre: los datos sobreviven aunque se borre el contenedor.
+volumes:
+  datos-mysql:

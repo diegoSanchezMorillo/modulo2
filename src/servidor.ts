@@ -5,9 +5,9 @@
  */
 
 import app from "./app";
-import { PUERTO } from "./config/constantes";
+import { entorno } from "./config/entorno";
 
 // Arrancamos el servidor. La función se ejecuta una vez, cuando ya está escuchando.
-app.listen(PUERTO, () => {
-  console.log(`Servidor escuchando en http://localhost:${PUERTO}`);
+app.listen(entorno.puerto, () => {
+  console.log(`Servidor escuchando en http://localhost:${entorno.puerto}`);
 });
