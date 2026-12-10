@@ -1,0 +1,217 @@
+// schema.prisma
+// Modelos de la base de datos de Conexión Rural. Se escribe a partir de docs/diagrama-er.md.
+// Con cada cambio: npx prisma migrate dev --name <nombre> (crea y aplica la migración)
+// y después npx prisma generate (regenera el cliente en src/generated/prisma).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// Roles de la API. En MySQL se guarda como una columna ENUM.
+enum Rol {
+  USUARIO
+  EDITOR
+  ADMIN
+}
+
+// Personas registradas: vecinos (USUARIO), editores y administradores.
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(255)
+  // Hash de bcrypt, nunca la contraseña en claro.
+  contrasena    String   @db.VarChar(255)
+  rol           Rol      @default(USUARIO)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  publicaciones        Publicacion[]
+  versionesEditadas    PublicacionVersion[]
+  convocatorias        Convocatoria[]
+  comentariosEscritos  Comentario[]         @relation("AutorComentario")
+  comentariosModerados Comentario[]         @relation("ModeradorComentario")
+
+  @@map("usuarios")
+}
+
+// Temas del contenido ("Agricultura", "Formación digital"…). Clasifican publicaciones y convocatorias.
+model Categoria {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @unique @db.VarChar(100)
+  // Nombre preparado para URL (formacion-digital). Lo genera generarSlug a partir del nombre.
+  slug          String   @unique @db.VarChar(120)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  publicaciones Publicacion[]
+  convocatorias Convocatoria[]
+
+  @@map("categorias")
+}
+
+// Pueblos, aldeas y pedanías de la Sierra Sur. Es una lista fija que se carga con la semilla.
+model Localidad {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @unique @db.VarChar(100)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  publicaciones PublicacionLocalidad[]
+  convocatorias ConvocatoriaLocalidad[]
+
+  @@map("localidades")
+}
+
+// Estados de una publicación. PROGRAMADA solo es pública a partir de fechaPublicacion.
+enum EstadoPublicacion {
+  BORRADOR
+  PUBLICADA
+  PROGRAMADA
+}
+
+// Noticias, artículos y anuncios de eventos.
+model Publicacion {
+  id               Int               @id @default(autoincrement())
+  titulo           String            @db.VarChar(200)
+  // Único y generado a partir del título; si se repite, se le añade -2, -3…
+  slug             String            @unique @db.VarChar(220)
+  resumen          String            @db.VarChar(300)
+  contenido        String            @db.Text
+  // Ruta relativa dentro de uploads/. Puede faltar mientras es BORRADOR.
+  imagen           String?           @db.VarChar(255)
+  estado           EstadoPublicacion @default(BORRADOR)
+  fechaPublicacion DateTime?         @map("fecha_publicacion")
+  autorId          Int               @map("autor_id")
+  categoriaId      Int               @map("categoria_id")
+  creadoEn         DateTime          @default(now()) @map("creado_en")
+  actualizadoEn    DateTime          @updatedAt @map("actualizado_en")
+
+  // Relaciones (1:N): cada publicación tiene un autor y una categoría.
+  autor     Usuario   @relation(fields: [autorId], references: [id])
+  categoria Categoria @relation(fields: [categoriaId], references: [id])
+
+  versiones   PublicacionVersion[]
+  localidades PublicacionLocalidad[]
+  comentarios Comentario[]
+
+  @@map("publicaciones")
+}
+
+// Historial: copia de cómo estaba una publicación antes de cada edición.
+// No tiene actualizadoEn porque una versión antigua nunca se modifica.
+model PublicacionVersion {
+  id            Int      @id @default(autoincrement())
+  publicacionId Int      @map("publicacion_id")
+  // Quien hizo la edición; no tiene por qué ser el autor (un ADMIN puede editar cualquiera).
+  editorId      Int      @map("editor_id")
+  titulo        String   @db.VarChar(200)
+  resumen       String   @db.VarChar(300)
+  contenido     String   @db.Text
+  creadoEn      DateTime @default(now()) @map("creado_en")
+
+  publicacion Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  editor      Usuario     @relation(fields: [editorId], references: [id])
+
+  @@map("publicacion_versiones")
+}
+
+// Tabla intermedia N:M entre publicaciones y localidades.
+// Clave primaria compuesta: la misma pareja no puede repetirse. Sin id ni fechas.
+model PublicacionLocalidad {
+  publicacionId Int @map("publicacion_id")
+  localidadId   Int @map("localidad_id")
+
+  publicacion Publicacion @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  localidad   Localidad   @relation(fields: [localidadId], references: [id])
+
+  @@id([publicacionId, localidadId])
+  @@map("publicacion_localidades")
+}
+
+// Tipos de convocatoria.
+enum TipoConvocatoria {
+  AYUDA
+  SUBVENCION
+  CURSO
+}
+
+// Ayudas, subvenciones y cursos con plazo para solicitarlos o apuntarse.
+// No hay columna de estado: PROXIMA, ABIERTA o CERRADA se calcula con las fechas al devolverla.
+model Convocatoria {
+  id            Int              @id @default(autoincrement())
+  titulo        String           @db.VarChar(200)
+  slug          String           @unique @db.VarChar(220)
+  descripcion   String           @db.Text
+  tipo          TipoConvocatoria
+  // Quién la convoca: "Diputación de Sevilla", "Junta de Andalucía"…
+  organismo     String           @db.VarChar(150)
+  // Web oficial para solicitarla. Opcional: hay cursos que se apuntan en persona.
+  enlace        String?          @db.VarChar(255)
+  fechaInicio   DateTime         @map("fecha_inicio")
+  // Tiene que ser posterior a fechaInicio (lo comprueba el servicio).
+  fechaLimite   DateTime         @map("fecha_limite")
+  autorId       Int              @map("autor_id")
+  categoriaId   Int              @map("categoria_id")
+  creadoEn      DateTime         @default(now()) @map("creado_en")
+  actualizadoEn DateTime         @updatedAt @map("actualizado_en")
+
+  autor     Usuario   @relation(fields: [autorId], references: [id])
+  categoria Categoria @relation(fields: [categoriaId], references: [id])
+
+  localidades ConvocatoriaLocalidad[]
+  comentarios Comentario[]
+
+  @@map("convocatorias")
+}
+
+// Tabla intermedia N:M entre convocatorias y localidades. Igual que PublicacionLocalidad.
+model ConvocatoriaLocalidad {
+  convocatoriaId Int @map("convocatoria_id")
+  localidadId    Int @map("localidad_id")
+
+  convocatoria Convocatoria @relation(fields: [convocatoriaId], references: [id], onDelete: Cascade)
+  localidad    Localidad    @relation(fields: [localidadId], references: [id])
+
+  @@id([convocatoriaId, localidadId])
+  @@map("convocatoria_localidades")
+}
+
+// Estados de moderación de un comentario.
+enum EstadoComentario {
+  PENDIENTE
+  APROBADO
+  RECHAZADO
+}
+
+// Comentarios de los usuarios. Solo se muestran en público cuando están APROBADO.
+// Cada uno pertenece a una publicación O a una convocatoria (lo comprueban zod y el servicio,
+// porque Prisma no permite restricciones CHECK).
+model Comentario {
+  id             Int              @id @default(autoincrement())
+  contenido      String           @db.VarChar(1000)
+  estado         EstadoComentario @default(PENDIENTE)
+  autorId        Int              @map("autor_id")
+  // Quién lo aprobó o rechazó y cuándo. Vacíos mientras está PENDIENTE.
+  moderadorId    Int?             @map("moderador_id")
+  moderadoEn     DateTime?        @map("moderado_en")
+  publicacionId  Int?             @map("publicacion_id")
+  convocatoriaId Int?             @map("convocatoria_id")
+  creadoEn       DateTime         @default(now()) @map("creado_en")
+  actualizadoEn  DateTime         @updatedAt @map("actualizado_en")
+
+  // Dos relaciones con Usuario: hay que ponerles nombre para que Prisma sepa cuál es cuál.
+  autor        Usuario       @relation("AutorComentario", fields: [autorId], references: [id])
+  moderador    Usuario?      @relation("ModeradorComentario", fields: [moderadorId], references: [id])
+  publicacion  Publicacion?  @relation(fields: [publicacionId], references: [id], onDelete: Cascade)
+  convocatoria Convocatoria? @relation(fields: [convocatoriaId], references: [id], onDelete: Cascade)
+
+  // Índice para el límite antispam: contar los comentarios de un usuario en la última hora.
+  @@index([autorId, creadoEn])
+  @@map("comentarios")
+}

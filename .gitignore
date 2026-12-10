@@ -4,6 +4,9 @@ node_modules/
 # Código compilado: lo genera npm run build a partir de src/
 dist/
 
+# Cliente de Prisma: lo genera npx prisma generate a partir de prisma/schema.prisma
+src/generated/
+
 # Variables de entorno con secretos (contraseña de MySQL, JWT_SECRET)
 .env
 

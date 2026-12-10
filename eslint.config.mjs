@@ -10,8 +10,9 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  // 1. No se revisa el código compilado (node_modules ya lo ignora ESLint por defecto).
-  { ignores: ["dist"] },
+  // 1. No se revisa el código generado: el compilado (dist) y el cliente de Prisma (src/generated).
+  //    node_modules ya lo ignora ESLint por defecto.
+  { ignores: ["dist", "src/generated"] },
 
   // 2. Reglas recomendadas de JavaScript y de TypeScript (incluyen prohibir any y var).
   js.configs.recommended,
