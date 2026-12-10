@@ -1,0 +1,27 @@
+# Dependencias: se reinstalan con npm install, no se suben
+node_modules/
+
+# Código compilado: lo genera npm run build a partir de src/
+dist/
+
+# Variables de entorno con secretos (contraseña de MySQL, JWT_SECRET)
+.env
+
+# Ficheros Markdown: solo se sube el README.
+# El resto (AGENTS.md, CLAUDE.md, proceso.md, docs/diagrama-er.md…) son apuntes de trabajo.
+# El diagrama se entrega como imagen (docs/diagrama-er.png).
+# Con ! se vuelve a incluir un fichero que había quedado ignorado.
+*.md
+!README.md
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
