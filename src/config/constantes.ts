@@ -7,3 +7,6 @@
 
 /** Prefijo común de todas las rutas. El "v1" permite sacar una v2 sin romper a quien use la v1. */
 export const PREFIJO_API = "/api/v1";
+
+/** Rondas de bcrypt al guardar una contraseña. Más rondas = más seguro pero más lento (mínimo 10). */
+export const RONDAS_BCRYPT = 10;
