@@ -12,6 +12,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // Comando que lanza "npx prisma db seed" (en Prisma 7 no se ejecuta solo tras migrar).
+    seed: "tsx prisma/semilla/index.ts",
   },
   // La URL sale de entorno.ts, que ya carga el .env y comprueba que existe.
   datasource: {
