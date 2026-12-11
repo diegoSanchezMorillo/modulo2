@@ -22,6 +22,27 @@ app.use(express.json());
 
 // 3. Ruta de prueba para comprobar que la API está viva (health check).
 //    _req lleva guion bajo porque no la usamos, pero Express la pasa siempre en primer lugar.
+/**
+ * @openapi
+ * /salud:
+ *   get:
+ *     summary: Comprueba que la API está funcionando
+ *     tags: [Salud]
+ *     responses:
+ *       200:
+ *         description: La API está viva
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 datos:
+ *                   type: object
+ *                   properties:
+ *                     estado:
+ *                       type: string
+ *                       example: ok
+ */
 app.get(`${PREFIJO_API}/salud`, (_req, res) => {
   res.status(200).json({ datos: { estado: "ok" } });
 });
