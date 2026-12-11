@@ -13,6 +13,7 @@ import { manejadorErrores } from "./middlewares/manejador-errores";
 import { rutaNoEncontrada } from "./middlewares/ruta-no-encontrada";
 import rutasAuth from "./rutas/auth.rutas";
 import rutasCategorias from "./rutas/categorias.rutas";
+import rutasLocalidades from "./rutas/localidades.rutas";
 
 // 1. Creamos la aplicación. "app" es el objeto al que se le añaden middlewares y rutas.
 const app = express();
@@ -51,6 +52,7 @@ app.get(`${PREFIJO_API}/salud`, (_req, res) => {
 // 4. Rutas de la API. Van antes del 404, porque Express las evalúa en el orden en que se registran.
 app.use(`${PREFIJO_API}/auth`, rutasAuth);
 app.use(`${PREFIJO_API}/categorias`, rutasCategorias);
+app.use(`${PREFIJO_API}/localidades`, rutasLocalidades);
 
 // 5. Documentación Swagger: la página en /api/docs y la especificación en bruto en
 //    /api/docs.json (sirve, por ejemplo, para importarla en Postman).
