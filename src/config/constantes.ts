@@ -16,3 +16,9 @@ export const DURACION_TOKEN = "2h";
 
 /** Dónde se sirve la documentación Swagger. Va fuera de /api/v1 porque describe toda la API. */
 export const RUTA_DOCUMENTACION = "/api/docs";
+
+/** Cuántos elementos devuelve un listado si no se indica ?limite. */
+export const LIMITE_POR_DEFECTO = 10;
+
+/** Máximo de elementos por página. Evita que alguien pida una tabla entera de golpe. */
+export const LIMITE_MAXIMO = 100;

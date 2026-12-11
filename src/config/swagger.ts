@@ -8,7 +8,7 @@
 import path from "node:path";
 import swaggerJsdoc from "swagger-jsdoc";
 
-import { PREFIJO_API } from "./constantes";
+import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO, PREFIJO_API } from "./constantes";
 
 const opciones: swaggerJsdoc.Options = {
   // Si un bloque @openapi está mal escrito, la API no arranca y dice dónde está el fallo.
@@ -58,6 +58,44 @@ const opciones: swaggerJsdoc.Options = {
                 },
               },
             },
+          },
+        },
+        // Datos de paginación que acompañan a todos los listados.
+        Meta: {
+          type: "object",
+          properties: {
+            pagina: { type: "integer", example: 1 },
+            limite: { type: "integer", example: 10 },
+            total: { type: "integer", example: 42 },
+          },
+        },
+      },
+
+      // Parámetros que se repiten en muchas rutas. Los valores salen de constantes.ts,
+      // para que Swagger y zod no puedan decir cosas distintas.
+      parameters: {
+        Id: {
+          name: "id",
+          in: "path",
+          required: true,
+          description: "Identificador numérico del recurso",
+          schema: { type: "integer", minimum: 1, example: 1 },
+        },
+        Pagina: {
+          name: "pagina",
+          in: "query",
+          description: "Número de página",
+          schema: { type: "integer", minimum: 1, default: 1 },
+        },
+        Limite: {
+          name: "limite",
+          in: "query",
+          description: `Elementos por página (máximo ${LIMITE_MAXIMO})`,
+          schema: {
+            type: "integer",
+            minimum: 1,
+            maximum: LIMITE_MAXIMO,
+            default: LIMITE_POR_DEFECTO,
           },
         },
       },
