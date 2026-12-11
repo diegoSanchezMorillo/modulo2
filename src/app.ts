@@ -7,6 +7,8 @@
 import express from "express";
 
 import { PREFIJO_API } from "./config/constantes";
+import { manejadorErrores } from "./middlewares/manejador-errores";
+import { rutaNoEncontrada } from "./middlewares/ruta-no-encontrada";
 
 // 1. Creamos la aplicación. "app" es el objeto al que se le añaden middlewares y rutas.
 const app = express();
@@ -20,5 +22,11 @@ app.use(express.json());
 app.get(`${PREFIJO_API}/salud`, (_req, res) => {
   res.status(200).json({ datos: { estado: "ok" } });
 });
+
+// 4. Ninguna ruta ha atendido la petición: 404 con nuestro formato (si no, Express responde HTML).
+app.use(rutaNoEncontrada);
+
+// 5. Siempre el último: recoge cualquier error lanzado antes y lo convierte en { error: … }.
+app.use(manejadorErrores);
 
 export default app;
