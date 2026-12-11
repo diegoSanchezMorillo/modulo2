@@ -5,8 +5,10 @@
  */
 
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 
-import { PREFIJO_API } from "./config/constantes";
+import { PREFIJO_API, RUTA_DOCUMENTACION } from "./config/constantes";
+import { especificacion } from "./config/swagger";
 import { manejadorErrores } from "./middlewares/manejador-errores";
 import { rutaNoEncontrada } from "./middlewares/ruta-no-encontrada";
 import rutasAuth from "./rutas/auth.rutas";
@@ -27,10 +29,17 @@ app.get(`${PREFIJO_API}/salud`, (_req, res) => {
 // 4. Rutas de la API. Van antes del 404, porque Express las evalúa en el orden en que se registran.
 app.use(`${PREFIJO_API}/auth`, rutasAuth);
 
-// 5. Ninguna ruta ha atendido la petición: 404 con nuestro formato (si no, Express responde HTML).
+// 5. Documentación Swagger: la página en /api/docs y la especificación en bruto en
+//    /api/docs.json (sirve, por ejemplo, para importarla en Postman).
+app.use(RUTA_DOCUMENTACION, swaggerUi.serve, swaggerUi.setup(especificacion));
+app.get(`${RUTA_DOCUMENTACION}.json`, (_req, res) => {
+  res.status(200).json(especificacion);
+});
+
+// 6. Ninguna ruta ha atendido la petición: 404 con nuestro formato (si no, Express responde HTML).
 app.use(rutaNoEncontrada);
 
-// 6. Siempre el último: recoge cualquier error lanzado antes y lo convierte en { error: … }.
+// 7. Siempre el último: recoge cualquier error lanzado antes y lo convierte en { error: … }.
 app.use(manejadorErrores);
 
 export default app;

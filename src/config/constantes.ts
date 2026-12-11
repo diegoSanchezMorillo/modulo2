@@ -13,3 +13,6 @@ export const RONDAS_BCRYPT = 10;
 
 /** Cuánto dura un token JWT desde el login. Pasado ese tiempo, hay que volver a iniciar sesión. */
 export const DURACION_TOKEN = "2h";
+
+/** Dónde se sirve la documentación Swagger. Va fuera de /api/v1 porque describe toda la API. */
+export const RUTA_DOCUMENTACION = "/api/docs";
