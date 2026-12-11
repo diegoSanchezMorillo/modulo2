@@ -22,3 +22,13 @@ export const esquemaRegistro = z.object({
 
 // El tipo sale del esquema, así no hay que escribirlo dos veces.
 export type DatosRegistro = z.infer<typeof esquemaRegistro>;
+
+export const esquemaLogin = z.object({
+  // Se limpia igual que en el registro, para que "Ana@Mail.ES" encuentre a "ana@mail.es".
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  // Aquí solo se pide que haya algo escrito. Las reglas de longitud y carácter especial son
+  // para crear contraseñas; al entrar solo se compara con el hash guardado.
+  contrasena: z.string().min(1).max(72),
+});
+
+export type DatosLogin = z.infer<typeof esquemaLogin>;

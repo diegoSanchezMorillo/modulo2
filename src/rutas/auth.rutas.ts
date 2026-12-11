@@ -5,12 +5,13 @@
 
 import { Router } from "express";
 
-import { registro } from "../controladores/auth.controlador";
-import { esquemaRegistro } from "../esquemas/auth.esquema";
+import { login, registro } from "../controladores/auth.controlador";
+import { esquemaLogin, esquemaRegistro } from "../esquemas/auth.esquema";
 import { validar } from "../middlewares/validar";
 
 const router = Router();
 
 router.post("/registro", validar(esquemaRegistro), registro);
+router.post("/login", validar(esquemaLogin), login);
 
 export default router;

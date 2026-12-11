@@ -10,3 +10,6 @@ export const PREFIJO_API = "/api/v1";
 
 /** Rondas de bcrypt al guardar una contraseña. Más rondas = más seguro pero más lento (mínimo 10). */
 export const RONDAS_BCRYPT = 10;
+
+/** Cuánto dura un token JWT desde el login. Pasado ese tiempo, hay que volver a iniciar sesión. */
+export const DURACION_TOKEN = "2h";

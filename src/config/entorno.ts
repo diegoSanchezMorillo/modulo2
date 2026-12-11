@@ -36,4 +36,5 @@ if (!Number.isInteger(puerto) || puerto <= 0) {
 export const entorno = {
   puerto,
   urlBaseDatos: leerVariable("DATABASE_URL"),
+  secretoJwt: leerVariable("JWT_SECRET"),
 };
